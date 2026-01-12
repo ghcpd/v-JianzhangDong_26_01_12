@@ -1,0 +1,61 @@
+
+================================================================================
+Test run started at 2026-01-12T11:23:05.890430
+================================================================================
+[2026-01-12T11:23:05.937211] Environment detected: windows
+[2026-01-12T11:23:05.937799] === Windows Environment Detected ===
+[2026-01-12T11:23:05.938189] Running tests using run_test.bat
+[2026-01-12T11:23:05.971870] STDOUT:
+Running tests on Windows...
+================================
+ERROR: Virtual environment not found. Please run setup.bat first.
+[2026-01-12T11:23:05.972470] Exit code: 1
+[2026-01-12T11:23:05.972916] TEST FAILED
+[2026-01-12T11:23:05.973169] Test run completed at 2026-01-12T11:23:05.973163
+[2026-01-12T11:23:05.973601] ================================================================================
+
+================================================================================
+Test run started at 2026-01-12T11:23:42.615066
+================================================================================
+[2026-01-12T11:23:42.666300] Environment detected: windows
+[2026-01-12T11:23:42.666757] === Windows Environment Detected ===
+[2026-01-12T11:23:42.667097] Running tests using run_test.bat
+âœ?All imports successful
+Traceback (most recent call last):
+  File "D:\projects\v-JianzhangDong_26_01_12\Claude-haiku-4.5\v-JianzhangDong_26_01_12\app\main.py", line 3, in <module>
+    from app.user import register_user, login_user
+ModuleNotFoundError: No module named 'app'
+TEST FAILED 
+[2026-01-12T11:23:43.098240] STDOUT:
+Running tests on Windows...
+================================
+Validating imports...
+Running integration test...
+
+TEST FAILED
+[2026-01-12T11:23:43.098882] Exit code: 1
+[2026-01-12T11:23:43.099367] TEST FAILED
+[2026-01-12T11:23:43.099723] Test run completed at 2026-01-12T11:23:43.099718
+[2026-01-12T11:23:43.099966] ================================================================================
+
+================================================================================
+Test run started at 2026-01-12T11:24:09.501079
+================================================================================
+[2026-01-12T11:24:09.548764] Environment detected: windows
+[2026-01-12T11:24:09.549206] === Windows Environment Detected ===
+[2026-01-12T11:24:09.549634] Running tests using run_test.bat
+âœ?All imports successful
+Post created
+[{'title': 'Hello World', 'content': 'This is the first post'}]
+TEST PASSED 
+[2026-01-12T11:24:09.859051] STDOUT:
+Running tests on Windows...
+================================
+Validating imports...
+Running integration test...
+
+TEST PASSED
+[2026-01-12T11:24:09.859689] Exit code: 0
+[2026-01-12T11:24:09.860131] TEST PASSED
+[2026-01-12T11:24:09.860364] Test run completed at 2026-01-12T11:24:09.860361
+[2026-01-12T11:24:09.860587] ================================================================================

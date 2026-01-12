@@ -1,0 +1,167 @@
+You are an experienced software engineer with good coding practices. Your task is to identify all technical debt issues present in the files in the current workspace, fix them completely, create comprehensive testing infrastructure, and execute the tests to verify all issues have been resolved.
+
+## Role & Objective
+Act as a senior software engineer performing a complete technical debt remediation cycle: analyze code for technical debt, fix all identified issues, create cross-platform testing infrastructure, and verify fixes through automated testing with detailed test coverage.
+
+## Inputs & Context
+- Analyze all Python files in the workspace (specifically the `app/` directory and related files)
+- The workspace contains a Python application with modules for user management, post management, and storage
+- Current environment is Windows, but solutions must support Linux/macOS and Docker
+
+## Step-by-Step Instructions
+
+### 1. Identify All Technical Debt Issues
+Analyze all Python files in the workspace and identify technical debt issues including but not limited to:
+- Security vulnerabilities (password handling, injection risks)
+- Missing or incomplete type hints
+- Missing or inadequate docstrings
+- Import structure problems (relative vs absolute imports)
+- Error handling deficiencies
+- Code organization issues
+- Missing dependencies in requirements.txt
+
+Save findings in a structured JSON file named `report.json` with this exact format:
+```json
+{
+  "summary": {
+    "total_issues": <integer>,
+    "critical": <integer>,
+    "high": <integer>,
+    "medium": <integer>,
+    "low": <integer>
+  },
+  "details": [
+    {
+      "id": <integer>,
+      "file": "input.py",
+      "line_numbers": [<list of integers>],
+      "original": "<string>",
+      "updated": "<string>",
+      "fix_explanation": "<string>"
+    }
+  ]
+}
+```
+
+### 2. Fix All Technical Debt Issues
+Systematically fix every identified issue by:
+- Updating all Python files with proper imports (absolute imports)
+- Adding complete type hints to all functions and methods
+- Writing comprehensive docstrings for all modules, classes, and functions
+- Implementing proper error handling
+- Ensuring proper integration between modules
+- Adding UTF-8 encoding specifications where needed
+- Updating requirements.txt with all necessary dependencies (including bcrypt for password security)
+
+### 3. Generate Cross-Platform Environment Replication Scripts
+Create complete setup infrastructure for all platforms:
+
+**requirements.txt**: List all Python dependencies with version constraints
+
+**Dockerfile**: Complete Docker containerization setup
+
+**setup.sh** (Linux/macOS): Virtual environment creation and dependency installation script
+
+**setup.bat** (Windows): Virtual environment creation and dependency installation script
+
+**run_test.sh** (Linux/macOS): Test execution script that:
+- Checks for virtual environment existence (both `venv` and `.venv` directories)
+- Activates the virtual environment
+- Sets PYTHONPATH to include the project root
+- Runs comprehensive tests including import validation and integration tests
+- Outputs clear test results
+- Returns appropriate exit codes (0 for success, non-zero for failure)
+
+**run_test.bat** (Windows): Test execution script with identical functionality to run_test.sh but for Windows environment
+
+### 4. Implement Comprehensive Automatic Test Execution Script
+Create `auto_test.py` that:
+- Detects the current environment (Windows/Linux/macOS/Docker) automatically
+- Runs the corresponding platform-specific test script (run_test.sh for Linux/macOS, run_test.bat for Windows)
+- Creates `logs/` directory if it doesn't exist
+- Saves all output logs to `logs/test_run.log` with timestamps for each test run
+- Includes a final status line in the log: "TEST PASSED" or "TEST FAILED"
+- Determines success or failure based on the actual test script exit codes
+- Handles timeouts and errors gracefully
+- Tests must verify that all technical debt issues have been fully addressed
+
+**Critical Requirement**: The test scripts (run_test.sh and run_test.bat) must implement comprehensive, granular test coverage that validates multiple distinct aspects of the application:
+1. **Import Validation**: Test that all modules can be imported successfully (app.user, app.post, app.storage)
+2. **User Registration**: Test user creation functionality with multiple users
+3. **User Authentication**: Test user login with credentials
+4. **Post Creation**: Test post creation functionality
+5. **Post Retrieval**: Test post listing/retrieval functionality
+
+Each test item should be clearly identifiable in the test output. The tests should validate at least 5 distinct functional areas, not just 2 high-level categories.
+
+### 5. Generate Comprehensive README.md
+Create a detailed README.md file that provides:
+- **Overview Section**: Explanation of all generated files and their purpose
+- **Project Structure**: Visual representation of the file/directory layout
+- **Environment Setup Instructions**: Step-by-step guide for each platform (Windows, Linux/macOS, Docker)
+- **Test Execution Guide**: 
+  - How to manually run test scripts (run_test.sh for Linux/macOS, run_test.bat for Windows)
+  - How to use auto_test.py for automatic environment detection and testing
+  - Command examples for each scenario
+- **Log Interpretation Guide**: 
+  - How to check logs in logs/test_run.log
+  - How to interpret TEST PASSED or TEST FAILED status
+  - What to look for in test output
+- **Troubleshooting Section**: Common issues and solutions
+- **Next Steps**: Recommendations for production deployment
+
+## Output Specification
+
+### Files to Create/Update:
+1. `report.json` - Technical debt analysis report with exact JSON structure as specified
+2. All Python files in workspace - Fixed with all technical debt resolved
+3. `requirements.txt` - Complete Python dependencies
+4. `Dockerfile` - Docker containerization setup
+5. `setup.sh` - Linux/macOS environment setup script
+6. `setup.bat` - Windows environment setup script
+7. `run_test.sh` - Linux/macOS test execution script with comprehensive test coverage (minimum 5 test items)
+8. `run_test.bat` - Windows test execution script with comprehensive test coverage (minimum 5 test items)
+9. `auto_test.py` - Automatic cross-platform test execution script
+10. `README.md` - Complete documentation
+11. `logs/test_run.log` - Created by auto_test.py during execution
+
+### Test Script Requirements:
+- Must include at least 5 distinct, granular test items (not just 2 high-level categories)
+- Each test item should validate a specific functional aspect
+- Test output must clearly show which tests are being executed
+- Tests should validate: imports, user registration, user authentication, post creation, post retrieval
+- Exit codes must accurately reflect test success (0) or failure (non-zero)
+
+## Constraints & Preferences
+- All Python code must follow PEP 8 style guidelines
+- Use absolute imports throughout the codebase
+- All functions must have complete type hints
+- All modules, classes, and functions must have comprehensive docstrings
+- Test scripts must be executable and return proper exit codes
+- Log files must include timestamps and clear status indicators
+- README must be clear, complete, and suitable for users with varying technical expertise
+- Test scripts must validate that technical debt fixes are working correctly
+- The auto_test.py script must work on Windows, Linux, macOS, and Docker without modification
+
+## Quality Gates & Verification
+After creating all files, the system should:
+1. Successfully execute auto_test.py
+2. Verify that logs/test_run.log is created with proper timestamps
+3. Confirm that the final status line shows "TEST PASSED"
+4. Validate that at least 5 distinct test items are executed and pass
+5. Ensure all technical debt issues identified in report.json have corresponding fixes in the code
+6. Verify that test scripts correctly detect virtual environment (both `venv` and `.venv`)
+7. Confirm that PYTHONPATH is properly set to avoid import errors
+8. Validate that all Python modules can be imported successfully
+9. Verify that the application's core functionality (user management, post management) works correctly
+
+Execute auto_test.py after creating all files to demonstrate that all technical debt has been resolved and the test infrastructure works correctly. The test execution should show granular test results covering multiple functional areas, not just 2 high-level test categories.
+
+## Critical Final Instructions
+- Complete all steps in a single execution without requiring follow-up interactions
+- Do not create placeholder files or incomplete implementations
+- Ensure all test scripts have comprehensive, granular test coverage (minimum 5 test items)
+- Execute auto_test.py at the end to verify all fixes are working
+- All output must be production-ready and fully functional
+- Test scripts must clearly demonstrate that they are testing multiple distinct aspects of the application
+- The test output should make it obvious that comprehensive validation is occurring, not just 2 simple checks
