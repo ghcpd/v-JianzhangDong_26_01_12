@@ -1,7 +1,15 @@
-def read_file(path):
-    with open(path, "r") as f:
-        return f.read()
+from pathlib import Path
+from typing import Union
 
-def write_file(path, content):
-    with open(path, "w") as f:
-        f.write(content)
+
+def read_file(path: Union[str, Path]) -> str:
+    p = Path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"file not found: {p}")
+    return p.read_text(encoding="utf-8")
+
+
+def write_file(path: Union[str, Path], content: str) -> None:
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(content, encoding="utf-8")

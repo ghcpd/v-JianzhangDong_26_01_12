@@ -1,0 +1,9 @@
+--- Test run at 2026-01-12T02:55:10.608745Z (Windows) ---
+test_post_creation_and_listing (test_app.AppTests.test_post_creation_and_listing) ... ok
+test_register_and_login (test_app.AppTests.test_register_and_login) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+TEST PASSED

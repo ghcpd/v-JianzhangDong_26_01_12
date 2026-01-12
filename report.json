@@ -1,0 +1,59 @@
+{
+  "summary": {
+    "total_issues": 6,
+    "critical": 2,
+    "high": 1,
+    "medium": 1,
+    "low": 2
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/main.py",
+      "line_numbers": [2,3,6,11,12],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts\n\n...\nprint(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))\nprint(list_posts())",
+      "updated": "from app.user import register_user, login_user\nfrom app.post import create_post, list_posts\n\n...\ncreate_post(\"Hello World\", \"This is the first post\", role=\"ADMIN\")\nposts = list_posts()\nprint(f\"Stored posts (count={len(posts)}):\")\nfor p in posts:\n    print(f\" - {p['id']}: {p['title']}\")",
+      "fix_explanation": "Use package imports to avoid fragile relative imports and improve the demo output formatting."
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [2,4,5,6,7,8],
+      "original": "posts = []\n\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts():\n    return posts",
+      "updated": "from app import storage\n\nADMIN_ROLE = \"ADMIN\"\n\ndef create_post(title: str, content: str, role: str = \"USER\") -> dict:\n    if not isinstance(title, str) or not title.strip():\n        raise ValueError(\"title must be a non-empty string\")\n    if not isinstance(content, str):\n        raise ValueError(\"content must be a string\")\n    if role != ADMIN_ROLE:\n        raise PermissionError(\"permission denied: admin role required\")\n    post = {\"title\": title.strip(), \"content\": content}\n    post_id = storage.save_post(post)\n    post[\"id\"] = post_id\n    return post\n\ndef list_posts() -> list:\n    return storage.get_posts()",
+      "fix_explanation": "Remove a mutable module-level list and route persistence through the storage layer; validate inputs and raise proper exceptions instead of returning strings."
+    },
+    {
+      "id": 3,
+      "file": "app/storage.py",
+      "line_numbers": [1,2,3,5,6,7],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "_data_store: dict = {\n    \"users\": {},\n    \"posts\": []\n}\n_next_post_id = 1\n\ndef save_user(user_id: str, user_data: dict) -> None:\n    _data_store[\"users\"][user_id] = user_data\n\ndef get_user(user_id: str):\n    return _data_store[\"users\"].get(user_id)\n\ndef save_post(post_data: dict) -> int:\n    global _next_post_id\n    post = dict(post_data)\n    post_id = _next_post_id\n    post[\"id\"] = post_id\n    _data_store[\"posts\"].append(post)\n    _next_post_id += 1\n    return post_id\n\ndef get_posts() -> list:\n    return list(_data_store[\"posts\"])\n\ndef reset_store() -> None:\n    _data_store[\"users\"].clear()\n    _data_store[\"posts\"].clear()\n    _next_post_id = 1",
+      "fix_explanation": "Fix inconsistent storage shape and provide a small, test-friendly API (get/save/reset) with numeric post ids. This enables predictable tests and clearer data handling."
+    },
+    {
+      "id": 4,
+      "file": "app/user.py",
+      "line_numbers": [1,3,4,5,6,7,8,9,10,11,12],
+      "original": "from typing import Dict\n\nusers_db: Dict[str, str] = {}  # username -> password\n\ndef register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True\n\ndef login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "import hashlib\nfrom app import storage\n\ndef _hash_password(password: str) -> str:\n    return hashlib.sha256(password.encode(\"utf-8\")).hexdigest()\n\ndef register_user(username: str, password: str) -> bool:\n    if not username or not isinstance(username, str):\n        raise ValueError(\"username must be a non-empty string\")\n    if not password or not isinstance(password, str):\n        raise ValueError(\"password must be a non-empty string\")\n    if storage.get_user(username) is not None:\n        return False\n    user_data = {\"password_hash\": _hash_password(password)}\n    storage.save_user(username, user_data)\n    return True\n\ndef login_user(username: str, password: str) -> bool:\n    user = storage.get_user(username)\n    if user is None:\n        return False\n    return user.get(\"password_hash\") == _hash_password(password)",
+      "fix_explanation": "Avoid storing plaintext passwords; hash credentials and persist users via the storage layer. Add validation and small helper for clarity."
+    },
+    {
+      "id": 5,
+      "file": "app/utils.py",
+      "line_numbers": [1,2,3,4,5,6],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "from pathlib import Path\nfrom typing import Union\n\ndef read_file(path: Union[str, Path]) -> str:\n    p = Path(path)\n    if not p.exists():\n        raise FileNotFoundError(f\"file not found: {p}\")\n    return p.read_text(encoding=\"utf-8\")\n\ndef write_file(path: Union[str, Path], content: str) -> None:\n    p = Path(path)\n    p.parent.mkdir(parents=True, exist_ok=True)\n    p.write_text(content, encoding=\"utf-8\")",
+      "fix_explanation": "Add type hints, correct encoding handling, and graceful file/directory handling via pathlib."
+    },
+    {
+      "id": 6,
+      "file": "<project root>",
+      "line_numbers": [],
+      "original": "No tests, automation scripts, or environment artifacts present.",
+      "updated": "Added `tests/test_app.py`, `run_test.sh`, `run_test.bat`, `setup.sh`, `Dockerfile`, and `auto_test.py` to enable reproducible test runs and simple CI/demo workflows.",
+      "fix_explanation": "Provide reproducible environment and automated test execution so regressions are detected and the repository is easier to use."
+    }
+  ]
+}
