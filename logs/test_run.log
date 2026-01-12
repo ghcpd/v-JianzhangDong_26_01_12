@@ -1,0 +1,44 @@
+[2026-01-12T13:10:07.592864] Starting tests on windows environment.
+Running tests...
+Failed to register user0
+Failed to register user1
+Failed to register user2
+Failed to register user3
+Failed to register user4
+Failed to register user5
+Failed to register user6
+Failed to register user7
+Failed to register user8
+Failed to register user9
+Post created
+[{'title': 'Hello World', 'content': 'This is the first post'}, {'title': 'Hello World', 'content': 'This is the first post'}]
+Tests passed.
+[2026-01-12T13:10:07.834160] TEST PASSED
+[2026-01-12T13:11:59.247544] Starting tests on windows environment.
+Running tests...
+Tests failed.
+...F...
+======================================================================
+FAIL: test_persistence (tests.TestTechnicalDebtFixes.test_persistence)
+Test that data persists across sessions.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\projects\v-JianzhangDong_26_01_12\grok-fast\v-JianzhangDong_26_01_12\tests.py", line 57, in test_persistence
+    self.assertEqual(len(posts), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 3 != 1
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.014s
+
+FAILED (failures=1)
+[2026-01-12T13:11:59.598888] TEST FAILED
+[2026-01-12T13:12:07.302841] Starting tests on windows environment.
+Running tests...
+Tests passed.
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.017s
+
+OK
+[2026-01-12T13:12:07.593029] TEST PASSED

@@ -1,7 +1,14 @@
-def read_file(path):
-    with open(path, "r") as f:
-        return f.read()
+import json
+import os
 
-def write_file(path, content):
-    with open(path, "w") as f:
-        f.write(content)
+DATA_FILE = "data.json"
+
+def save_data(data):
+    with open(DATA_FILE, "w") as f:
+        json.dump(data, f)
+
+def load_data():
+    if os.path.exists(DATA_FILE):
+        with open(DATA_FILE, "r") as f:
+            return json.load(f)
+    return {"users": {}, "posts": []}
