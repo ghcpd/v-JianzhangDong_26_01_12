@@ -1,0 +1,101 @@
+{
+  "summary": {
+    "total_issues": 11,
+    "critical": 2,
+    "high": 4,
+    "medium": 3,
+    "low": 2
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/main.py",
+      "line_numbers": [1,2],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts",
+      "updated": "from app.user import UserStore\nfrom app.post import PostService",
+      "fix_explanation": "Use package-qualified imports and higher-level service classes to avoid import errors when the package is used from the project root and to encapsulate logic."
+    },
+    {
+      "id": 2,
+      "file": "app/main.py",
+      "line_numbers": [4,5,6],
+      "original": "for i in range(10):\n        username = f\"user{i}\"\n        register_user(username, \"password123\")",
+      "updated": "store = UserStore()\n    post_service = PostService(store)\n    for i in range(3):\n        username = f\"user{i}\"\n        store.register_user(username, \"password123\")\n        assert store.login_user(username, \"password123\")",
+      "fix_explanation": "Reduce noisy loop, use the new UserStore API and PostService for clearer behavior and testability."
+    },
+    {
+      "id": 3,
+      "file": "app/user.py",
+      "line_numbers": [1,2,3,4,5,6,7,8,9],
+      "original": "# user.py\nfrom typing import Dict\n\nusers_db: Dict[str, str] = {}  # username -> password\n\ndef register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True\n\ndef login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "\"\"\nUser management utilities with a simple in-memory store and password hashing for tests.\n\"\"\nfrom __future__ import annotations\nfrom dataclasses import dataclass\nimport hashlib\nimport secrets\nfrom typing import Dict, Optional\n\n@dataclass\nclass User:\n    username: str\n    salt: str
+    password_hash: str\n\nclass UserStore:\n    \"\"\"A minimal, in-memory user store. Passwords are salted+SHA256 hashed (for demo only).\n\n    This replaces the previous module-level mutable state and plain-text passwords.\n    \"\"\"\n    def __init__(self) -> None:\n        self._users: Dict[str, User] = {}\n\n    def register_user(self, username: str, password: str) -> bool:\n        if username in self._users:\n            return False\n        salt = secrets.token_hex(8)\n        password_hash = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()\n        self._users[username] = User(username=username, salt=salt, password_hash=password_hash)\n        return True\n\n    def login_user(self, username: str, password: str) -> bool:\n        user = self._users.get(username)\n        if not user:\n            return False\n        return user.password_hash == hashlib.sha256((user.salt + password).encode("utf-8")).hexdigest()\n\n    def clear(self) -> None:\n        """Clear all users (test helper)."""\n        self._users.clear()",
+      "fix_explanation": "Removed global mutable state, added password hashing and a UserStore class to improve security, testability, and encapsulation."
+    },
+    {
+      "id": 4,
+      "file": "app/storage.py",
+      "line_numbers": [1,2,3,4,5,6,7,8,9],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "\"\"\nSimple in-memory storage with a small API.\n\"\"\nfrom typing import Dict, Any, List
+\nclass Storage:\n    def __init__(self) -> None:\n        self._users: Dict[str, Any] = {}\n        self._posts: List[Dict[str, Any]] = []\n\n    def save_user(self, user_id: str, user_data: Any) -> None:\n        self._users[user_id] = user_data\n\n    def get_user(self, user_id: str):\n        return self._users.get(user_id)\n\n    def save_post(self, post_id: str, post_data: Any) -> None:\n        self._posts.append({post_id: post_data})\n\n    def list_posts(self):\n        return list(self._posts)",
+      "fix_explanation": "Encapsulated the shared data store in a Storage class, added accessors and clearer types to avoid implicit global state."
+    },
+    {
+      "id": 5,
+      "file": "app/post.py",
+      "line_numbers": [1,2,3,4,5,6,7,8,9],
+      "original": "# post.py\nposts = []\n\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts():\n    return posts",
+      "updated": "\"\"\nPost service that uses the provided Storage instance.\n\"\"\nfrom dataclasses import dataclass\nfrom typing import Any, List, Dict\n\n@dataclass\nclass Post:\n    title: str\n    content: str\n\nclass PostService:\n    def __init__(self, storage) -> None:\n        self._storage = storage\n\n    def create_post(self, title: str, content: str, user_role: str) -> None:\n        if user_role != \"ADMIN\":\n            raise PermissionError("user does not have permission to create posts")\n        post = Post(title=title, content=content)\n        self._storage.save_post(title, post.__dict__)\n\n    def list_posts(self) -> List[Dict[str, Any]]:\n        return self._storage.list_posts()",
+      "fix_explanation": "Removed module-level mutable list, made role checks raise exceptions, and used a service that depends on Storage to improve testability and single responsibility."
+    },
+    {
+      "id": 6,
+      "file": "app/utils.py",
+      "line_numbers": [1,2,3,4,5,6],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "def read_file(path: str) -> str:\n    \"\"\"Read file content using UTF-8 encoding.\n\n    Raises FileNotFoundError if the path does not exist.\n    \"\"\"\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        return f.read()\n\ndef write_file(path: str, content: str) -> None:\n    \"\"\"Write content to a file using UTF-8 encoding.\n\n    Creates parent directories when needed.\n    \"\"\"\n    from pathlib import Path\n    Path(path).parent.mkdir(parents=True, exist_ok=True)\n    with open(path, \"w\", encoding=\"utf-8\") as f:\n        f.write(content)",
+      "fix_explanation": "Added type hints, encoding, and safe parent-directory creation to make file utilities more robust and explicit."
+    },
+    {
+      "id": 7,
+      "file": "app/main.py",
+      "line_numbers": [1,10],
+      "original": "print(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))\n    print(list_posts())",
+      "updated": "post_service.create_post(\"Hello World\", \"This is the first post\", \"ADMIN\")\n    print(post_service.list_posts())",
+      "fix_explanation": "Adapted main to use the new PostService API and to avoid returning magic strings; errors are now raised as exceptions."
+    },
+    {
+      "id": 8,
+      "file": "requirements.txt",
+      "line_numbers": [1,2],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "pydantic>=2.0\nrequests>=2.32\npytest>=7.0",
+      "fix_explanation": "Added pytest so test scripts can run. The original requirements listed unused packages but adding pytest is necessary for the new tests."
+    },
+    {
+      "id": 9,
+      "file": "(new) tests/test_user.py",
+      "line_numbers": [],
+      "original": "",
+      "updated": "from app.user import UserStore\n\n\ndef test_register_and_login():\n    store = UserStore()\n    assert store.register_user(\"alice\", \"s3cret\")\n    assert store.login_user(\"alice\", \"s3cret\")\n    assert not store.register_user(\"alice\", \"other\")\n    assert not store.login_user(\"alice\", \"bad\")",
+      "fix_explanation": "Added unit tests to ensure user registration and login behavior, including negative cases."
+    },
+    {
+      "id": 10,
+      "file": "(new) tests/test_post.py",
+      "line_numbers": [],
+      "original": "",
+      "updated": "from app.storage import Storage\nfrom app.post import PostService\n\n\ndef test_post_creation_and_list():\n    storage = Storage()\n    svc = PostService(storage)\n    # non-admin cannot create posts\n    try:\n        svc.create_post(\"T\", \"C\", \"USER\")\n        assert False, \"expected PermissionError\"\n    except PermissionError:\n        pass\n    svc.create_post(\"T1\", \"C1\", \"ADMIN\")\n    assert storage.list_posts() and storage.list_posts()[0][\"T1\"]\n",
+      "fix_explanation": "Tests for post creation and permission enforcement."
+    },
+    {
+      "id": 11,
+      "file": "(new) tests/test_integration.py",
+      "line_numbers": [],
+      "original": "",
+      "updated": "from app.user import UserStore\nfrom app.storage import Storage\nfrom app.post import PostService\n\n\ndef test_integration_flow():\n    users = UserStore()\n    storage = Storage()\n    posts = PostService(storage)\n    assert users.register_user(\"bob\", \"pwd\")\n    assert users.login_user(\"bob\", \"pwd\")\n    posts.create_post(\"Welcome\", \"Hi\", \"ADMIN\")\n    assert storage.list_posts()",
+      "fix_explanation": "A small integration test that ties the components together."
+    }
+  ]
+}

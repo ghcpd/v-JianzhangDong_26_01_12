@@ -1,0 +1,12 @@
+
+---
+Timestamp: 2026-01-12T02:35:25.203524Z
+Environment: windows
+Command: cmd.exe /c run_test.bat
+--- STDOUT ---
+...                                                                      [100%]
+3 passed in 0.04s
+
+--- STDERR ---
+
+TEST PASSED

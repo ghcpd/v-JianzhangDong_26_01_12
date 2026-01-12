@@ -1,15 +1,22 @@
 # main.py
-from user import register_user, login_user
-from post import create_post, list_posts
+"""Small demo runner for the app package."""
+from app.user import UserStore
+from app.post import PostService
+from app.storage import Storage
 
-def main():
-    for i in range(10):
+
+def main() -> None:
+    store = UserStore()
+    post_service = PostService(Storage())
+
+    for i in range(3):
         username = f"user{i}"
-        register_user(username, "password123")
-        login_user(username, "password123")
-    
-    print(create_post("Hello World", "This is the first post", "ADMIN"))
-    print(list_posts())
+        store.register_user(username, "password123")
+        assert store.login_user(username, "password123")
+
+    post_service.create_post("Hello World", "This is the first post", "ADMIN")
+    print(post_service.list_posts())
+
 
 if __name__ == "__main__":
     main()
