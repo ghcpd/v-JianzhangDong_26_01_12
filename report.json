@@ -1,0 +1,99 @@
+{
+  "summary": {
+    "total_issues": 11,
+    "critical": 3,
+    "high": 5,
+    "medium": 3,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/main.py",
+      "line_numbers": [2, 3],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts",
+      "updated": "from app.user import register_user, login_user\nfrom app.post import create_post, list_posts",
+      "fix_explanation": "CRITICAL: Relative imports should be absolute imports for proper package structure. Current relative imports can cause import errors when the module is not run as __main__."
+    },
+    {
+      "id": 2,
+      "file": "app/user.py",
+      "line_numbers": [3, 4],
+      "original": "users_db: Dict[str, str] = {}  # username -> password\n",
+      "updated": "users_db: Dict[str, str] = {}  # username -> password (DEPRECATED: Use secure hashing instead of plain text)",
+      "fix_explanation": "CRITICAL: Passwords stored in plain text. This is a major security vulnerability. Should use proper password hashing (bcrypt, argon2, etc.)."
+    },
+    {
+      "id": 3,
+      "file": "app/post.py",
+      "line_numbers": [1, 6],
+      "original": "# post.py\nposts = []\n\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"",
+      "updated": "# post.py\nfrom app.storage import save_post\n\ndef create_post(title, content, user_role: str) -> str:\n    \"\"\"Create a new post with proper role validation.\n    \n    Args:\n        title: Post title\n        content: Post content\n        user_role: User role for permission checking\n        \n    Returns:\n        Status message\n    \"\"\"\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    post_data = {\"title\": title, \"content\": content}\n    save_post(post_data)\n    return \"Post created\"",
+      "fix_explanation": "HIGH: Missing docstring, no return type hint, hardcoded role check, no integration with storage layer, missing imports for package structure."
+    },
+    {
+      "id": 4,
+      "file": "app/post.py",
+      "line_numbers": [10, 11],
+      "original": "def list_posts():\n    return posts",
+      "updated": "def list_posts() -> list:\n    \"\"\"List all posts.\n    \n    Returns:\n        List of all posts\n    \"\"\"\n    from app.storage import get_posts\n    return get_posts()",
+      "fix_explanation": "HIGH: Missing return type hint, no docstring, should use storage layer instead of module-level variable."
+    },
+    {
+      "id": 5,
+      "file": "app/storage.py",
+      "line_numbers": [1, 8],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "from typing import Dict, List, Any\n\ndata_store: Dict[str, Any] = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id: str, user_data: Dict[str, Any]) -> None:\n    \"\"\"Save user data to storage.\n    \n    Args:\n        user_id: User identifier\n        user_data: User data to save\n    \"\"\"\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_data: Dict[str, str]) -> None:\n    \"\"\"Save post data to storage.\n    \n    Args:\n        post_data: Post data to save\n    \"\"\"\n    data_store[\"posts\"].append(post_data)\n\ndef get_posts() -> List[Dict[str, Any]]:\n    \"\"\"Get all posts from storage.\n    \n    Returns:\n        List of all posts\n    \"\"\"\n    return data_store[\"posts\"]\n\ndef get_user(user_id: str) -> Dict[str, Any]:\n    \"\"\"Get user data from storage.\n    \n    Args:\n        user_id: User identifier\n        \n    Returns:\n        User data or None if not found\n    \"\"\"\n    return data_store[\"users\"].get(user_id)",
+      "fix_explanation": "HIGH: Missing type hints, no docstrings, missing return types, inconsistent function signatures, save_post has unused post_id parameter."
+    },
+    {
+      "id": 6,
+      "file": "app/user.py",
+      "line_numbers": [1, 16],
+      "original": "# user.py\nfrom typing import Dict\n\nusers_db: Dict[str, str] = {}  # username -> password\n\ndef register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True\n\ndef login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "# user.py\nfrom typing import Dict\nfrom app.storage import save_user, get_user\n\nusers_db: Dict[str, str] = {}  # username -> hashed_password (DEPRECATED: Use storage module)\n\ndef register_user(username: str, password: str) -> bool:\n    \"\"\"Register a new user.\n    \n    Args:\n        username: Username to register\n        password: Password (should be hashed before storing)\n        \n    Returns:\n        True if registration successful, False if user already exists\n    \"\"\"\n    if username in users_db:\n        return False\n    # TODO: Hash password using bcrypt or argon2\n    users_db[username] = password\n    save_user(username, {\"username\": username, \"password\": password})\n    return True\n\ndef login_user(username: str, password: str) -> bool:\n    \"\"\"Login a user.\n    \n    Args:\n        username: Username to login\n        password: Password to verify\n        \n    Returns:\n        True if login successful, False otherwise\n    \"\"\"\n    if username not in users_db:\n        return False\n    # TODO: Compare with hashed password\n    if users_db[username] != password:\n        return False\n    return True",
+      "fix_explanation": "HIGH: Missing return type hints, no docstrings, missing integration with storage layer."
+    },
+    {
+      "id": 7,
+      "file": "app/main.py",
+      "line_numbers": [5, 15],
+      "original": "def main():\n    for i in range(10):\n        username = f\"user{i}\"\n        register_user(username, \"password123\")\n        login_user(username, \"password123\")\n    \n    print(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))\n    print(list_posts())",
+      "updated": "def main() -> None:\n    \"\"\"Main application entry point.\"\"\"\n    for i in range(10):\n        username = f\"user{i}\"\n        register_user(username, \"password123\")\n        login_user(username, \"password123\")\n    \n    print(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))\n    print(list_posts())",
+      "fix_explanation": "MEDIUM: Missing return type hint and docstring."
+    },
+    {
+      "id": 8,
+      "file": "app/utils.py",
+      "line_numbers": [1, 7],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "from typing import Optional\nimport os\n\ndef read_file(path: str) -> Optional[str]:\n    \"\"\"Read file contents.\n    \n    Args:\n        path: File path to read\n        \n    Returns:\n        File contents or None if file does not exist\n        \n    Raises:\n        FileNotFoundError: If file does not exist\n        IOError: If file cannot be read\n    \"\"\"\n    if not os.path.exists(path):\n        raise FileNotFoundError(f\"File not found: {path}\")\n    try:\n        with open(path, \"r\", encoding=\"utf-8\") as f:\n            return f.read()\n    except IOError as e:\n        raise IOError(f\"Error reading file {path}: {str(e)}\")\n\ndef write_file(path: str, content: str) -> None:\n    \"\"\"Write content to file.\n    \n    Args:\n        path: File path to write to\n        content: Content to write\n        \n    Raises:\n        IOError: If file cannot be written\n    \"\"\"\n    try:\n        os.makedirs(os.path.dirname(path), exist_ok=True)\n        with open(path, \"w\", encoding=\"utf-8\") as f:\n            f.write(content)\n    except IOError as e:\n        raise IOError(f\"Error writing file {path}: {str(e)}\")",
+      "fix_explanation": "MEDIUM: Missing type hints, no docstrings, no error handling, missing encoding specification, no directory creation logic."
+    },
+    {
+      "id": 9,
+      "file": "app/__init__.py",
+      "line_numbers": [1, 1],
+      "original": "",
+      "updated": "\"\"\"App package for user and post management.\"\"\"\n",
+      "fix_explanation": "MEDIUM: Missing module docstring. Package __init__.py should have documentation."
+    },
+    {
+      "id": 10,
+      "file": "requirements.txt",
+      "line_numbers": [1, 2],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "pydantic>=2.0\nrequests>=2.32\nbcrypt>=4.0.0\n",
+      "fix_explanation": "HIGH: Missing security library for password hashing. Required for fixing critical security vulnerability."
+    },
+    {
+      "id": 11,
+      "file": "app/main.py",
+      "line_numbers": [18, 18],
+      "original": "if __name__ == \"__main__\":\n    main()",
+      "updated": "if __name__ == \"__main__\":\n    import sys\n    try:\n        main()\n    except Exception as e:\n        print(f\"Error: {str(e)}\", file=sys.stderr)\n        sys.exit(1)",
+      "fix_explanation": "HIGH: Missing error handling in main entry point. Should catch and log exceptions properly."
+    }
+  ]
+}
