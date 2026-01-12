@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "total_issues": 10,
+    "critical": 2,
+    "high": 3,
+    "medium": 3,
+    "low": 2
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [1, 10],
+      "original": "users_db: Dict[str, str] = {}  # username -> password",
+      "updated": "Use per-user salt and PBKDF2-HMAC-SHA256 password hashing stored as {\"password_hash\":..., \"salt\":..., \"role\":...}",
+      "fix_explanation": "Plaintext passwords are insecure. Implemented PBKDF2-based hashing with per-user salt and role metadata."
+    },
+    {
+      "id": 2,
+      "file": "app/storage.py",
+      "line_numbers": [1, 6],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}",
+      "updated": "Replace global mutable dict with a thread-safe Storage class that provides save_user, get_user, save_post, list_posts and _reset_for_tests().",
+      "fix_explanation": "Centralized, thread-safe storage improves consistency and prepares for persistence. Added clear/reset helper for tests."
+    },
+    {
+      "id": 3,
+      "file": "app/post.py",
+      "line_numbers": [1, 6],
+      "original": "posts = []\n\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"",
+      "updated": "create_post(username, title, content) -> bool; checks the role via user.get_role and uses storage.save_post(). Returns boolean success flag.",
+      "fix_explanation": "Removed weak role passing and global posts list. Use real user role checks and centralized storage. Return booleans instead of ad-hoc strings."
+    },
+    {
+      "id": 4,
+      "file": "app/utils.py",
+      "line_numbers": [1, 6],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()",
+      "updated": "Add type hints and explicit UTF-8 encoding parameters; raise exceptions for errors." ,
+      "fix_explanation": "Explicit encoding/typing makes file I/O robust and consistent across platforms."
+    },
+    {
+      "id": 5,
+      "file": "app/main.py",
+      "line_numbers": [1, 20],
+      "original": "for i in range(10):\n        username = f\"user{i}\"\n        register_user(username, \"password123\")\n        login_user(username, \"password123\")\n    print(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))\n    print(list_posts())",
+      "updated": "Replace prints with logging, remove noisy loop; provide a small CLI demo that creates an admin and a post when requested.",
+      "fix_explanation": "Remove side-effect heavy demo and direct prints; use logging and an explicit command-line flag for the demo."
+    },
+    {
+      "id": 6,
+      "file": "requirements.txt",
+      "line_numbers": [1, 3],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "Added pytest>=7.0 to ensure tests can be run in a clean environment.",
+      "fix_explanation": "Make test dependency explicit so CI and local environments can run tests out of the box."
+    },
+    {
+      "id": 7,
+      "file": "(root)",
+      "line_numbers": [],
+      "original": "No test runner scripts or automation present.",
+      "updated": "Added run_test.sh, run_test.bat, setup.sh, Dockerfile, and auto_test.py for cross-platform automated testing.",
+      "fix_explanation": "Provide reproducible ways to run tests across Linux/macOS, Windows, and inside Docker, plus a script to auto-detect environment and run tests."
+    },
+    {
+      "id": 8,
+      "file": "app/__init__.py",
+      "line_numbers": [1],
+      "original": "(empty file)",
+      "updated": "Add package logging setup to avoid noisy root logger changes by the package user.",
+      "fix_explanation": "Follow best practice of library logging so the package doesn't configure global logging by default."
+    },
+    {
+      "id": 9,
+      "file": "app/post.py",
+      "line_numbers": [1, 6],
+      "original": "Returns strings like \"Permission denied\" or \"Post created\"",
+      "updated": "Return structured boolean statuses (True/False) and raise exceptions where appropriate (not implemented here).",
+      "fix_explanation": "Consistent return types make calling code easier to reason about and test."
+    },
+    {
+      "id": 10,
+      "file": "(repo-wide)",
+      "line_numbers": [],
+      "original": "No README that documents scripts and how to run tests",
+      "updated": "Added README.md describing setup, how to run tests, and how to use auto_test.py",
+      "fix_explanation": "Documentation reduces onboarding friction and preserves knowledge about test and environment scripts."
+    }
+  ]
+}
