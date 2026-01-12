@@ -1,15 +1,16 @@
-# main.py
-from user import register_user, login_user
-from post import create_post, list_posts
+# app/main.py
+from app.user import UserStore
+from app.post import PostStore, Role
 
-def main():
+def main() -> None:
+    users = UserStore()
+    posts = PostStore()
     for i in range(10):
-        username = f"user{i}"
-        register_user(username, "password123")
-        login_user(username, "password123")
-    
-    print(create_post("Hello World", "This is the first post", "ADMIN"))
-    print(list_posts())
+        username = f'user{i}'
+        users.register_user(username, 'Password!23')
+        users.login_user(username, 'Password!23')
+    created = posts.create_post('Hello World', 'This is the first post', Role.ADMIN)
+    print(created)
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
