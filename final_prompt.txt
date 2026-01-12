@@ -1,0 +1,175 @@
+You are an experienced software engineer with good coding practices. Your task is to identify all technical debt issues present in the files, fix them completely, generate comprehensive testing infrastructure, and provide full documentation.
+
+CRITICAL REQUIREMENTS:
+
+1. IDENTIFY ALL TECHNICAL DEBT ISSUES
+   - Analyze all Python files in the codebase
+   - Categorize issues by severity: critical, high, medium, low
+   - Save structured analysis in report.json with the following format:
+   {
+     "summary": {
+       "total_issues": <integer>,
+       "critical": <integer>,
+       "high": <integer>,
+       "medium": <integer>,
+       "low": <integer>
+     },
+     "details": [
+       {
+         "id": <integer>,
+         "file": "input.py",
+         "line_numbers": [<list of integers>],
+         "original": "<string>",
+         "updated": "<string>",
+         "fix_explanation": "<string>"
+       }
+     ]
+   }
+
+2. FIX ALL TECHNICAL DEBT
+   - Implement all fixes identified in the report
+   - Ensure code quality, security, maintainability
+   - Apply best practices (type hints, error handling, proper architecture)
+   - Fix security vulnerabilities (e.g., password hashing, input validation)
+   - Eliminate hardcoded values, global state issues
+   - Add proper abstractions and modularity
+
+3. GENERATE ENVIRONMENT REPLICATION SCRIPTS
+   Create the following files for cross-platform compatibility:
+   
+   a) requirements.txt
+      - List all Python dependencies with version constraints
+      - Ensure compatibility across platforms
+   
+   b) Dockerfile
+      - Complete containerized environment setup
+      - Base image, dependencies, working directory
+      - Entry point for running the application
+   
+   c) setup.sh (Linux/macOS)
+      - Shell script for environment setup
+      - Create virtual environment, install dependencies
+      - Make executable with proper permissions
+   
+   d) run_test.sh (Linux/macOS)
+      - Shell script to execute comprehensive tests
+      - Must be executable
+      - Exit with code 0 on success, non-zero on failure
+   
+   e) run_test.bat (Windows)
+      - Batch script to execute comprehensive tests
+      - Exit with code 0 on success, non-zero on failure
+
+4. IMPLEMENT COMPREHENSIVE AUTOMATED TESTING
+   
+   Create auto_test.py with the following specifications:
+   - Automatically detect current environment (Windows/Linux/macOS/Docker)
+   - Execute the appropriate test script based on environment:
+     * run_test.bat for Windows
+     * run_test.sh for Linux/macOS
+   - Log all output to logs/test_run.log with:
+     * Timestamp at the beginning
+     * Complete test execution output
+     * Final status line: "TEST PASSED" or "TEST FAILED"
+   - Determine success/failure based on actual test script exit codes
+   - Create logs/ directory if it doesn't exist
+   
+   CRITICAL TEST COVERAGE REQUIREMENTS:
+   - Implement a comprehensive test suite (tests.py or similar) with MULTIPLE test items
+   - Do NOT rely on a single integration test
+   - Create granular unit tests covering:
+     * Each technical debt fix verification
+     * Core functionality (user registration, login, posts, etc.)
+     * Data persistence across sessions
+     * Error handling and edge cases
+     * Security fixes (password hashing, validation)
+     * Type hints and imports correctness
+   - Minimum 5-10 distinct test cases
+   - Use Python unittest or pytest framework
+   - Ensure tests can run independently and clean up after themselves
+   - Tests must verify that ALL technical debt issues are fully resolved
+
+5. GENERATE COMPREHENSIVE README.md
+   
+   Include the following sections:
+   
+   a) Project Overview
+      - Brief description of the project
+      - Purpose and functionality
+   
+   b) Generated Files Overview
+      - List and explain each generated file and its purpose:
+        * report.json - Technical debt analysis
+        * Dockerfile - Container setup
+        * setup.sh - Linux/macOS environment setup
+        * run_test.sh - Linux/macOS test script
+        * run_test.bat - Windows test script
+        * auto_test.py - Automatic test execution
+        * tests.py - Comprehensive test suite
+        * requirements.txt - Python dependencies
+   
+   c) Environment Setup Instructions
+      - Step-by-step for Linux/macOS (using setup.sh)
+      - Step-by-step for Windows
+      - Step-by-step for Docker (using Dockerfile)
+      - Include virtual environment creation and activation
+   
+   d) Running Tests
+      - How to run tests manually:
+        * Linux/macOS: ./run_test.sh
+        * Windows: run_test.bat
+      - How to use auto_test.py for automatic environment detection
+      - Expected output format
+   
+   e) Checking Test Results
+      - Location of logs: logs/test_run.log
+      - How to interpret TEST PASSED or TEST FAILED status
+      - How to review detailed test output
+      - Number of test items executed
+   
+   f) Technical Debt Report
+      - How to review report.json
+      - Understanding severity levels
+      - Verifying fixes have been applied
+
+EXECUTION WORKFLOW:
+
+Step 1: Analyze all Python source files
+Step 2: Document all technical debt issues in report.json
+Step 3: Fix all identified issues in the source files
+Step 4: Create tests.py with comprehensive test coverage (multiple test cases)
+Step 5: Generate all environment setup scripts (requirements.txt, Dockerfile, setup.sh)
+Step 6: Generate all test execution scripts (run_test.sh, run_test.bat)
+Step 7: Create auto_test.py with environment detection and logging
+Step 8: Generate complete README.md with all documentation
+Step 9: Execute auto_test.py to verify all fixes
+Step 10: Confirm TEST PASSED status in logs/test_run.log
+
+CONSTRAINTS AND QUALITY GATES:
+
+- All scripts must be functional and tested
+- Test suite must include multiple distinct test cases (not just 1)
+- All tests must pass before completion
+- Code must follow Python best practices
+- Security vulnerabilities must be completely resolved
+- Cross-platform compatibility is mandatory
+- Documentation must be clear and comprehensive
+- No placeholders or TODO items in deliverables
+- All file paths must be correct and accessible
+- Exit codes must properly indicate success/failure
+
+OUTPUT VERIFICATION:
+
+Before considering the task complete, verify:
+✓ report.json exists and contains valid structured data
+✓ All technical debt fixes are implemented in source files
+✓ All environment scripts are created and functional
+✓ tests.py contains multiple test cases (minimum 5-10)
+✓ auto_test.py successfully executes tests
+✓ logs/test_run.log shows "TEST PASSED" status
+✓ logs/test_run.log reports execution of multiple test items
+✓ README.md provides complete setup and usage instructions
+✓ All files use UTF-8 encoding
+✓ Cross-platform scripts work correctly
+
+FINAL NOTE: This is a single-execution task. All deliverables must be complete, functional, and verified in one pass. Do not leave any steps incomplete or suggest future iterations.

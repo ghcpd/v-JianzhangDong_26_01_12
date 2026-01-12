@@ -1,0 +1,99 @@
+{
+  "summary": {
+    "total_issues": 11,
+    "critical": 1,
+    "high": 5,
+    "medium": 3,
+    "low": 2
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [4, 8, 12],
+      "original": "users_db: Dict[str, str] = {}  # username -> password\n\ndef register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True\n\ndef login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "users_db: Dict[str, str] = {}  # username -> hashed_password\n\ndef register_user(username: str, password: str) -> bool:\n    users = get_users()\n    if username in users:\n        return False\n    hashed = hashlib.sha256(password.encode()).hexdigest()\n    users[username] = hashed\n    return True\n\ndef login_user(username: str, password: str) -> bool:\n    users = get_users()\n    if username not in users:\n        return False\n    hashed = hashlib.sha256(password.encode()).hexdigest()\n    if users[username] != hashed:\n        return False\n    return True",
+      "fix_explanation": "Implemented password hashing using SHA-256 to store hashed passwords instead of plain text for security."
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [4, 6],
+      "original": "def create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts():\n    return posts",
+      "updated": "def create_post(title: str, content: str, user_role: str) -> str:\n    if user_role != ADMIN_ROLE:\n        return \"Permission denied\"\n    post = {\"title\": title, \"content\": content}\n    add_post(post)\n    return \"Post created\"\n\ndef list_posts() -> List[Dict[str, Any]]:\n    return get_posts()",
+      "fix_explanation": "Added type hints for function parameters and return types, and replaced magic string with constant."
+    },
+    {
+      "id": 3,
+      "file": "app/user.py",
+      "line_numbers": [4],
+      "original": "users_db: Dict[str, str] = {}",
+      "updated": "from .storage import get_users",
+      "fix_explanation": "Replaced global state with centralized storage functions to avoid global variables."
+    },
+    {
+      "id": 4,
+      "file": "app/post.py",
+      "line_numbers": [3],
+      "original": "posts = []",
+      "updated": "from .storage import get_posts, add_post",
+      "fix_explanation": "Replaced global state with centralized storage functions."
+    },
+    {
+      "id": 5,
+      "file": "app/storage.py",
+      "line_numbers": [1, 4, 7],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "from .utils import load_data, save_data\n\ndata_store: Dict[str, Any] = load_data()\n\ndef get_users() -> Dict[str, str]:\n    return data_store[\"users\"]\n\ndef add_user(username: str, password_hash: str):\n    data_store[\"users\"][username] = password_hash\n    save_data(data_store)\n\ndef get_posts() -> List[Dict[str, Any]]:\n    return data_store[\"posts\"]\n\ndef add_post(post: Dict[str, Any]):\n    data_store[\"posts\"].append(post)\n    save_data(data_store)",
+      "fix_explanation": "Refactored storage module to provide proper getter and setter functions with persistence."
+    },
+    {
+      "id": 6,
+      "file": "app/utils.py",
+      "line_numbers": [1, 4],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "import json\nimport os\n\nDATA_FILE = \"data.json\"\n\ndef save_data(data):\n    with open(DATA_FILE, \"w\") as f:\n        json.dump(data, f)\n\ndef load_data():\n    if os.path.exists(DATA_FILE):\n        with open(DATA_FILE, \"r\") as f:\n            return json.load(f)\n    return {\"users\": {}, \"posts\": []}",
+      "fix_explanation": "Replaced unused file I/O functions with JSON persistence utilities."
+    },
+    {
+      "id": 7,
+      "file": "app/post.py",
+      "line_numbers": [5],
+      "original": "if user_role != \"ADMIN\":",
+      "updated": "if user_role != ADMIN_ROLE:",
+      "fix_explanation": "Replaced magic string with a constant for better maintainability."
+    },
+    {
+      "id": 8,
+      "file": "app/main.py",
+      "line_numbers": [7],
+      "original": "password = \"password123\"",
+      "updated": "DEFAULT_PASSWORD = \"password123\"",
+      "fix_explanation": "Replaced hardcoded string with a constant."
+    },
+    {
+      "id": 9,
+      "file": "app/main.py",
+      "line_numbers": [5, 10],
+      "original": "def main():\n    for i in range(10):\n        username = f\"user{i}\"\n        register_user(username, \"password123\")\n        login_user(username, \"password123\")\n    \n    print(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))\n    print(list_posts())",
+      "updated": "def main():\n    try:\n        for i in range(10):\n            username = f\"user{i}\"\n            if not register_user(username, DEFAULT_PASSWORD):\n                print(f\"Failed to register {username}\")\n                continue\n            if not login_user(username, DEFAULT_PASSWORD):\n                print(f\"Failed to login {username}\")\n                continue\n        \n        result = create_post(\"Hello World\", \"This is the first post\", ADMIN_ROLE)\n        print(result)\n        print(list_posts())\n    except Exception as e:\n        print(f\"Error: {e}\")",
+      "fix_explanation": "Added error handling with try-except block and improved logic with checks."
+    },
+    {
+      "id": 10,
+      "file": "app/storage.py",
+      "line_numbers": [1],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}",
+      "updated": "data_store: Dict[str, Any] = load_data()",
+      "fix_explanation": "Added persistence by loading data from file on startup."
+    },
+    {
+      "id": 11,
+      "file": "app/main.py",
+      "line_numbers": [2, 3],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts",
+      "updated": "from .user import register_user, login_user\nfrom .post import create_post, list_posts",
+      "fix_explanation": "Changed to relative imports for proper package structure."
+    }
+  ]
+}
