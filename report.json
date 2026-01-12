@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_issues": 9,
+    "critical": 1,
+    "high": 4,
+    "medium": 3,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [4,5,6,7,8,9,10],
+      "original": "users_db: Dict[str, str] = {}  # username -> password\n\ndef register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True",
+      "updated": "_users: Dict[str, User] = {}  # username -> User (stores pw_salt + pw_hash)\n\ndef register_user(username: str, password: str, role: str = DEFAULT_ROLE) -> bool:\n    ...\n    salt, pw_hash = _hash_password(password)\n    _users[username] = User(username=username, pw_salt=salt, pw_hash=pw_hash, role=role)",
+      "fix_explanation": "Replaced plaintext password storage with salted PBKDF2-HMAC-SHA256 hashes and a User dataclass; added input validation. This prevents storing raw passwords and enables secure verification."
+    },
+    {
+      "id": 2,
+      "file": "app/user.py",
+      "line_numbers": [12,13,14,15,16,17],
+      "original": "def login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "def login_user(username: str, password: str) -> bool:\n    user = _users.get(username)\n    if not user:\n        return False\n    _, pw_hash = _hash_password(password, salt=user.pw_salt)\n    return secrets.compare_digest(pw_hash, user.pw_hash)",
+      "fix_explanation": "Use constant-time comparison of password hashes and PBKDF2 hashing with stored salt to avoid timing attacks and plaintext checks."
+    },
+    {
+      "id": 3,
+      "file": "app/post.py",
+      "line_numbers": [4,5,6,7,8],
+      "original": "def create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"",
+      "updated": "def create_post(title: str, content: str, username: str) -> Dict[str, object]:\n    role = get_user_role(username)\n    if role != \"ADMIN\":\n        raise PermissionError(\"user does not have permission to create posts\")\n    post = {\"id\": ..., \"title\": title, \"content\": content, \"author\": username}\n    save_post(post_id=post[\"id\"], post_data=post)\n    return post",
+      "fix_explanation": "Require a real username (not a role string), check the user's role via the user API, return a consistent post dict and raise explicit exceptions for failures. Improves correctness and testability."
+    },
+    {
+      "id": 4,
+      "file": "app/post.py",
+      "line_numbers": [2,10,11],
+      "original": "posts = []\n...\ndef list_posts():\n    return posts",
+      "updated": "_post_id_seq = 0  # sequence for post ids\n...\ndef list_posts() -> List[Dict[str, object]]:\n    return _list_posts()  # returns a copy of the stored posts",
+      "fix_explanation": "Replaced a freely mutated global list with a controlled storage API and ID sequencing to avoid corruption and to make behaviour deterministic for tests."
+    },
+    {
+      "id": 5,
+      "file": "app/storage.py",
+      "line_numbers": [1,2,3,9,10],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n...\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "_data: Dict[str, Any] = {\"users\": {}, \"posts\": []}\n...\ndef save_post(post_id: int, post_data: Dict[str, object]) -> None:\n    _data[\"posts\"].append(post_data)",
+      "fix_explanation": "Make stored post shape consistent (append post dicts instead of {id: post}), add thread-safety and clearer accessors. Prevents schema surprises."
+    },
+    {
+      "id": 6,
+      "file": "app/utils.py",
+      "line_numbers": [1,2,3,5,6,7],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "def read_file(path: str, encoding: str = \"utf-8\") -> str:\n    with open(path, \"r\", encoding=encoding) as fh:\n        return fh.read()\n\ndef write_file(path: str, content: str, encoding: str = \"utf-8\") -> None:\n    fd, tmppath = tempfile.mkstemp(dir=dirpath)\n    ...\n    os.replace(tmppath, path)",
+      "fix_explanation": "Use explicit encoding and atomic writes (temp + replace); this reduces data-loss risk and makes file IO deterministic across platforms."
+    },
+    {
+      "id": 7,
+      "file": "app/main.py",
+      "line_numbers": [2,3,11],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts\n...\nprint(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))",
+      "updated": "try:\n    from .user import register_user, login_user\n    from .post import create_post, list_posts\nexcept Exception:\n    from user import register_user, login_user\n    from post import create_post, list_posts\n...\nregister_user(\"admin\", \"adminpass\", role=\"ADMIN\")\npost = create_post(\"Hello World\", \"This is the first post\", \"admin\")",
+      "fix_explanation": "Made imports resilient to execution context and removed passing a role string directly to create_post; instead create an admin user and call the API with a username. Improves robustness."
+    },
+    {
+      "id": 8,
+      "file": "requirements.txt",
+      "line_numbers": [1,2],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "pytest>=7.0\nrequests>=2.32",
+      "fix_explanation": "Removed unused/incorrect dependency and added test runner to requirements so reproducing the environment is straightforward."
+    },
+    {
+      "id": 9,
+      "file": "<repo_root>",
+      "line_numbers": [],
+      "original": "(no tests, no automation scripts)",
+      "updated": "Added tests/, run_test.sh, run_test.bat, auto_test.py, Dockerfile and CI-friendly scripts",
+      "fix_explanation": "Lack of automated tests and environment scripts increases maintenance cost and risk. Added cross-platform automation and tests to prevent regressions."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[2026-01-12T02:55:50.438041Z] Running: D:\projects\v-JianzhangDong_26_01_12\oswe-mini-m23a1s255-new\v-JianzhangDong_26_01_12\run_test.bat
+...........                                                              [100%]
+11 passed in 1.13s
+另一个程序正在使用此文件，进程无法访问。
+[2026-01-12T02:55:52.205192Z] TEST PASSED
